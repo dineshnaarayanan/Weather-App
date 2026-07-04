@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecasting - Dynamic Atmospheric Intelligence</title>
+    <meta name="description" content="A beautiful, interactive, and premium weather forecast and prediction application featuring real-time data, hourly trend charts, and dynamic weather animations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="weather-clear-day">
+    <!-- Dynamic Ambient Background Particles & Gradients -->
+    <div id="ambient-container" class="ambient-container">
+        <!-- Will be dynamically populated with rain, snow, clouds, stars, and gradient meshes -->
+    </div>
+    
+    <div class="app-container">
+        <!-- Search and Navigation Header -->
+        <header class="app-header">
+            <div class="brand">
+                <i data-lucide="cloud-sun" class="brand-logo"></i>
+                <h1 class="brand-name">Weather Forecasting</h1>
+            </div>
+            
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search city..." autocomplete="off">
+                    <button id="locate-btn" title="Locate Me">
+                        <i data-lucide="locate"></i>
+                    </button>
+                    <div id="autocomplete-list" class="autocomplete-dropdown hidden"></div>
+                </div>
+            </div>
+            
+            <div class="controls-wrapper">
+                <div class="unit-toggle-group">
+                    <button class="unit-btn active" id="unit-c">°C</button>
+                    <button class="unit-btn" id="unit-f">°F</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <main class="dashboard-grid">
+            <!-- Loading Overlay -->
+            <div id="loading-overlay" class="loading-overlay hidden">
+                <div class="spinner"></div>
+                <p>Retrieving weather intelligence...</p>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="error-banner" class="error-banner hidden">
+                <i data-lucide="alert-circle"></i>
+                <span id="error-message">Could not retrieve weather data.</span>
+                <button id="error-close-btn">&times;</button>
+            </div>
+
+            <!-- Left Panel: Current Weather & Hourly Chart -->
+            <section class="main-panel">
+                <!-- Current Weather Hero Card -->
+                <div class="card current-weather-card">
+                    <div class="current-weather-main">
+                        <div class="weather-meta">
+                            <h2 id="location-name">San Francisco</h2>
+                            <p id="current-date">Tuesday, June 30, 2026</p>
+                            <div class="weather-condition-badge">
+                                <span id="weather-description">Clear Sky</span>
+                            </div>
+                        </div>
+                        <div class="temp-display">
+                            <span id="current-temp" class="temp-num">72</span>
+                            <span class="temp-degree">°</span>
+                        </div>
+                    </div>
+                    <div class="current-weather-visual">
+                        <div id="hero-weather-icon" class="animated-weather-icon">
+                            <!-- Large dynamic SVG will be placed here -->
+                        </div>
+                        <div class="temp-range">
+                            <span>H: <strong id="hero-high">76°</strong></span>
+                            <span>L: <strong id="hero-low">55°</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hourly Forecast Card & SVG Trend Line -->
+                <div class="card hourly-forecast-card">
+                    <div class="card-header">
+                        <h3>24-Hour Trend</h3>
+                        <span class="card-subtitle">Temperature & Condition Flow</span>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <!-- Custom Dynamic SVG Chart gets injected here -->
+                        <div id="hourly-chart-wrapper" class="chart-wrapper"></div>
+                    </div>
+
+                    <div class="hourly-slider-container">
+                        <div id="hourly-slider" class="hourly-slider">
+                            <!-- Hourly list elements will be generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Weather Metrics Grid -->
+                <div class="metrics-grid">
+                    <!-- Real Feel Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="thermometer"></i>
+                            <h4>Feels Like</h4>
+                        </div>
+                        <div class="metric-body">
+                            <div class="metric-value"><span id="metric-feel">70</span>°</div>
+                            <div class="metric-desc" id="feel-desc">Similar to the actual temperature.</div>
+                        </div>
+                    </div>
+
+                    <!-- Humidity Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="droplets"></i>
+                            <h4>Humidity</h4>
+                        </div>
+                        <div class="metric-body humidity-body">
+                            <div class="gauge-wrapper">
+                                <svg class="radial-gauge" viewBox="0 0 100 100">
+                                    <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                    <circle id="humidity-gauge-fill" class="gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                                </svg>
+                                <div class="gauge-value" id="metric-humidity">64%</div>
+                            </div>
+                            <div class="metric-desc" id="humidity-desc">The dew point is 52° right now.</div>
+                        </div>
+                    </div>
+
+                    <!-- Wind Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="wind"></i>
+                            <h4>Wind</h4>
+                        </div>
+                        <div class="metric-body wind-body">
+                            <div class="compass-wrapper">
+                                <div class="compass">
+                                    <div class="compass-points">
+                                        <span>N</span><span>E</span><span>S</span><span>W</span>
+                                    </div>
+                                    <div class="compass-needle" id="wind-needle"></div>
+                                </div>
+                            </div>
+                            <div class="wind-info">
+                                <div class="metric-value"><span id="metric-wind-speed">12</span> <span class="unit-text" id="wind-unit">km/h</span></div>
+                                <div class="metric-desc" id="metric-wind-dir">Blowing from West</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UV Index Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="sun"></i>
+                            <h4>UV Index</h4>
+                        </div>
+                        <div class="metric-body uv-body">
+                            <div class="metric-value" id="metric-uv">3</div>
+                            <div class="uv-level" id="uv-level">Moderate</div>
+                            <div class="uv-slider">
+                                <div class="uv-track"></div>
+                                <div class="uv-thumb" id="uv-thumb" style="left: 30%;"></div>
+                            </div>
+                            <div class="metric-desc" id="uv-desc">Use sun protection until 4 PM.</div>
+                        </div>
+                    </div>
+
+                    <!-- Sunrise & Sunset Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="sunrise"></i>
+                            <h4>Sun Status</h4>
+                        </div>
+                        <div class="metric-body sun-body">
+                            <div class="sun-arc-container">
+                                <svg class="sun-arc-svg" viewBox="0 0 100 50">
+                                    <path class="arc-bg" d="M 5,45 A 40,40 0 0,1 95,45"></path>
+                                    <path id="sun-arc-fill" class="arc-fill" d="M 5,45 A 40,40 0 0,1 95,45" stroke-dasharray="141.4" stroke-dashoffset="141.4"></path>
+                                    <line class="horizon-line" x1="0" y1="45" x2="100" y2="45"></line>
+                                    <circle id="sun-arc-indicator" class="sun-indicator" cx="5" cy="45" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="sun-times">
+                                <div class="sun-time-box">
+                                    <span>Sunrise</span>
+                                    <strong id="metric-sunrise">5:48 AM</strong>
+                                </div>
+                                <div class="sun-time-box">
+                                    <span>Sunset</span>
+                                    <strong id="metric-sunset">8:32 PM</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pressure Card -->
+                    <div class="card metric-card">
+                        <div class="metric-header">
+                            <i data-lucide="gauge"></i>
+                            <h4>Pressure</h4>
+                        </div>
+                        <div class="metric-body pressure-body">
+                            <div class="gauge-wrapper">
+                                <svg class="radial-gauge semi" viewBox="0 0 100 60">
+                                    <path class="gauge-semi-bg" d="M 15,50 A 35,35 0 0,1 85,50"></path>
+                                    <path id="pressure-gauge-fill" class="gauge-semi-fill" d="M 15,50 A 35,35 0 0,1 85,50" stroke-dasharray="110" stroke-dashoffset="110"></path>
+                                </svg>
+                                <div class="gauge-value centered" id="metric-pressure">1013 <span class="unit-small">hPa</span></div>
+                            </div>
+                            <div class="metric-desc" id="pressure-desc">Standard atmospheric pressure.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: 7-Day Forecast & Recent Cities -->
+            <section class="side-panel">
+                <!-- Recent Search History -->
+                <div class="card recents-card">
+                    <div class="card-header">
+                        <h3>Recent Places</h3>
+                    </div>
+                    <div id="recent-locations" class="recent-locations-list">
+                        <!-- Locations like "New York, US" tags go here -->
+                        <span class="empty-recents">No search history yet</span>
+                    </div>
+                </div>
+
+                <!-- 7-Day Forecast Card -->
+                <div class="card daily-forecast-card">
+                    <div class="card-header">
+                        <h3>7-Day Outlook</h3>
+                        <span class="card-subtitle">Daily Projections</span>
+                    </div>
+                    <div id="daily-forecast-list" class="daily-forecast-list">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
